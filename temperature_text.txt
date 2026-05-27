@@ -1,0 +1,272 @@
+
+TEMPERATURE SENSOR
+
+Shubhangi Sharma, Vijayasree Asam, Nidhi Bangera, Shrishti Agarwal
+
+************************
+*  1. CODE EVOLUTION   *
+************************
+
+-> "NEW" refers to the updates with each code version
+
+***Code version 1:
+
+Pros:
+LEDs working well
+
+Cons:
+- no other feature
+- WiFi code not clear enough
+- Not well-commented
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+
+
+***Code version 2:
+
+Pros:
+- LEDs working well
+
+  NEW:
+- buzzer works
+
+Cons:
+- WiFi code not clear enough
+- Not well-commented
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+
+  NEW:
+- Servo not working properly
+- buzzer only for "too hot" case
+- Potentiometer range not working (because not scaled)
+
+
+***Code version 3: 
+
+Pros:
+- LEDs working well
+- buzzer works
+
+  NEW:
+- potentiometer working well
+- sendwificommands() now a separate function instead of all content in the void loop()
+
+Cons:
+- WiFi code not clear enough
+- Not well-commented
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+- Servo not working properly
+- buzzer only for "too hot" case
+
+
+***Code version 4:
+
+Pros:
+- LEDs working well
+- buzzer works
+- potentiometer working well
+- sendwificommands() now a separate function instead of all content in the void loop()
+
+  NEW:
+- servo working well
+- buzzer working as needed
+
+Cons:
+- WiFi code not clear enough
+- Not well-commented
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+
+
+***Code version 5:
+
+Pros:
+- LEDs working well
+- potentiometer working well
+- buzzer works
+- sendwificommands() now a separate function instead of all content in the void loop()
+- servo working well
+- buzzer working as needed
+
+  NEW:
+- runalways() also a separate function now
+- WiFi code clarified
+- placed print statements to make code clearer
+- Clear comments
+
+Cons:
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+
+
+***Code version 6:
+
+Pros:
+- LEDs working well
+- potentiometer working well
+- buzzer works
+- sendwificommands() now a separate function instead of all content in the void loop()
+- servo working well
+- buzzer working as needed
+- runalways() also a separate function now
+- WiFi code clarified
+- placed print statements to make code clearer
+- Clear comments
+
+  NEW:
+- functions re-ordered sensibly
+
+Cons:
+- Sending data to ThingSpeak every iteration, even though it can only accept once in 15 seconds
+
+
+***Code version 7 - FINAL CODE:
+
+Pros:
+- LEDs working well
+- potentiometer working well
+- buzzer works
+- sendwificommands() now a separate function instead of all content in the void loop()
+- servo working well
+- buzzer working well
+- runalways() also a separate function now
+- WiFi code clarified
+- placed print statements to make code clearer
+- Clear comments
+- functions re-ordered sensibly
+
+  NEW:
+- only sends data to ThingSpeak once every 7 iterations
+
+
+-- Initially, we were going to only use an LED signal, WiFi functionality, and a motor to
+ring a bell we made.
+-- Along the way we decided to use a potentiometer to let the user set a range instead of us deciding, and we realised there was already a buzzer so the motor was used to run a fan instead of ring a bell.
+
+
+
+*****************************
+*  2. PURPOSE OF EACH STEP  *
+*****************************
+
+Purpose of each section in the final code:
+
+1. Pre-setup
+
+-> Add all necessary libraries (software serial for communication, servo library to easily control the servo motor and dht11 library to easily read from the sensor), create objects, initialize variables
+-> Define all the pins used
+-> Enable serial communication between Arduino Uno and ESP8266 WiFi Module
+
+2. Setup
+
+-> Set pins to output
+-> Initialize servo and buzzer
+-> Begin serial communication
+-> Reset WiFi module
+-> Check if WiFi module connected and functioning
+-> Set WiFi module into "station" mode- this is one of 3 modes- mode 1 which is “Station” mode, mode 2 which is “Access Point” mode, and mode 3 which is “AP + Station” mode where the device can act as a WiFi client and access point simultaneously
+-> Connect to specified WiFi using name and password of network, as given in the pre-setup
+
+3. void loop()
+
+Using a while loop,
+-> Constantly calls runalways() 
+-> Calls sendwificommands() once in every 7 iterations to send data to ThingSpeak (which only accepts one entry every 15 seconds)
+
+4. void runalways()
+
+-> First gets the value set through the potentiometer
+-> That value is converted from a range of 1-1023 to a range of 10-40
+-> The converted value is now the minimum of the range, and the maximum value of the range is the minimum + 10
+-> buzzer is set to silent
+-> The range is printed on the serial monitor to let the user know
+-> using the functions getTemp() and getHumidityValue(), we get the int value of temperature and the String of humidity
+-> Since humidity is only to be printed, and not compared using operators, String value is okay
+-> Print the extracted values of temperature and humidity on the serial monitor
+-> Check for the three following cases:
+
+--> Case 1: the recorded temperature is less than the minimum of the range set:
+---> Turn on blue light, turn off red and green
+---> Turn on buzzer
+---> Print "!TOO COLD!" on the serial monitor
+
+--> Case 2: the recorded temperature is within the range set:
+---> Turn on green light, turn off red and blue
+---> Print "Within range :)" on the serial monitor
+
+--> Case 3: the recorded temperature is less than the minimum of the range set:
+---> Turn on red light, turn off blue and green
+---> Turn on buzzer
+---> Print "!TOO HOT!" on the serial monitor
+---> Make the servo turn to 180 degrees and back 3 times to resemble fan-like movement
+
+5. String getTemperatureValue()
+
+-> reads the DHT11 sensor to get the value of current temperature
+-> current temperature is an int
+-> The int is converted into a string and returned
+-> A string value for temperature is required because in sendwificommands(), when we are sending data over to ThingSpeak through WiFi, it must be in a String format
+
+6. int getTemp()
+
+-> reads the DHT11 sensor to get the value of current temperature
+-> the current temperature is returned in the int type itself
+-> An int value for temperature is needed to compare in the three cases as present in runalways()
+
+7. String getHumidityValue()
+
+-> reads the DHT11 sensor to get the value of current humidity
+-> current humidity is an int
+-> The int is converted into a string and return/Users/shubhangisharma/Downloads/final_IoT_temperature/temperature_text.txted
+-> A string value for humidity is required because in sendwificommands(), when we are sending data over to ThingSpeak through WiFi, it must be in a String format
+-> No int function needed for humidity since we are not using any operators on it
+
+8. void sendwificommands()
+
+-> compile all necessary information to be sent through WiFi in one String
+Using AT commands (to control the module since chip comes with AT firmware),
+-> enable and establish a TCP connection,
+-> send the data over the connection to ThingSpeak,
+-> close the connection
+
+9. sendcommands()
+
+-> This function confirms whether a particular AT command was successful or not
+-> send the command (1st parameter of the function) to the ESP8266 module
+-> wait for ESP to respond
+-> we already know what the response / last characters in the datastream should be (3rd parameter of the function)
+-> Read the datastream till those last characters are found (will be till the end)
+-> If they are found, change varible found to true, else it stays false
+-> This searching will continue until we have achieved the maximum waiting time (2nd parameter of the function)
+-> If found is true, print that the instruction was successful on the serial monitor, else let it be known on the serial monitor that it was not successful; in both cases, reset time to 0 
+-> for example, if we send the command AT+RST to the ESP, the ESP will reset the module and respond with 'OK', then we read the datastream starting from AT+RST, and if we can find 'OK' in it, we know the instruction was successful and the WiFi module has been reset
+
+
+
+*****************************
+*  3. WHAT WE LEARNT        *
+*****************************
+
+-> How to use AT instructions to communicate and verify with the WiFi module
+-> Basic information about the TCP/IP stack- it is a set of communication protocol used by the internet and other networks, designed as a hierarchy of layers, with each supporting the one above it and using those below it. Each layer solves a specific set of problems involving the transmission of data and provides well-defined services to the layers above it
+-> What is Baud rate- rate at which information is transferred in a communication channel/ bits per second transferred in a communication channel
+-> What is Software serial- serial communication on other digital pins of the Arduino, using software to replicate the functionality 
+-> Using different libraries - for softwareserial, servo, and sensor
+-> How to use the temperature sensor
+-> Using the potentiometer to set a custom range
+-> How to use ThingSpeak
+-> How to combine various elements to get them to work together (circuit and code-wise)
+-> Understanding that real-life challenges exist even when the code looks perfect (for example, our motor can only take so much weight/move so fast)
+
+
+
+*****************************
+*  4. EXTERNAl LINKS        *
+*****************************
+
+-> We did not run the project on tinkercad, because a few critical components including our sensor were missing, but the circuit diagram is present on the presentation slides
+-> We only used two online sources for the WiFi code to figure out how the WiFi module worked and how to use the sensor library:
+
+https://www.instructables.com/ESP8266-IOT-Using-Arduino-and-ThingSpeak/
+
+https://www.electronicshub.org/dht11-humidity-sensor-with-esp8266/#:~:text=Since%20it%20has%20both%20the,into%20your%20IoT%20related%20projects.
+
+-> Our final code was adapted from these sources, and what we learnt in the SSK guide
+
